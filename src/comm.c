@@ -347,6 +347,10 @@ int qpmult; //Sets rate that QP is added to global qp
 int xpmult; //sets rate that XP is added to global qp
 int xpawardmult; // Set double xp multiplier
 int xpstat; //Sets the milestone status for firing double xp
+int box_free_slots   = 10;
+int box_max_slots    = 50;
+int box_expand_slots = 5;
+int box_expand_qp    = 250;
 /* config file (config.cfg in the area directory) */
 CONFIG_DATA     *config;
 
@@ -4456,6 +4460,10 @@ void save_config( void )
     fprintf (fp, "Xpmult %d\n",         xpawardmult);
     fprintf (fp, "Manualxp %d\n",       manualxp);
     fprintf (fp, "Maxon %d\n",          max_players);
+    fprintf (fp, "BoxFreeSlots %d\n",   box_free_slots);
+    fprintf (fp, "BoxMaxSlots %d\n",    box_max_slots);
+    fprintf (fp, "BoxExpandSlots %d\n", box_expand_slots);
+    fprintf (fp, "BoxExpandQp %d\n",    box_expand_qp);
 
     if ( room_vnum_temple != ROOM_VNUM_TEMPLE_DEFAULT )
         fprintf( fp, "VnumTemple %d\n", room_vnum_temple );
@@ -4603,6 +4611,12 @@ void load_config( void )
        {
           case 'A':
                KEY( "Arena", arena, fread_number(fp) );
+               break;
+          case 'B':
+               KEY( "BoxFreeSlots",   box_free_slots,   fread_number(fp) );
+               KEY( "BoxMaxSlots",    box_max_slots,    fread_number(fp) );
+               KEY( "BoxExpandSlots", box_expand_slots, fread_number(fp) );
+               KEY( "BoxExpandQp",    box_expand_qp,    fread_number(fp) );
                break;
           case 'C':
                KEY( "Carnival", carnival, fread_number(fp) );

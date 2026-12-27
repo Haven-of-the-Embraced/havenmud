@@ -369,6 +369,16 @@ void free_char (CHAR_DATA *ch)
     extract_obj(obj);
     }
 
+    if (ch->pcdata != NULL)
+    {
+    for (obj = ch->pcdata->box; obj != NULL; obj = obj_next)
+    {
+        obj_next = obj->next_content;
+        extract_obj(obj);
+    }
+    ch->pcdata->box = NULL;
+    }
+
     for (paf = ch->affected; paf != NULL; paf = paf_next)
     {
     paf_next = paf->next;

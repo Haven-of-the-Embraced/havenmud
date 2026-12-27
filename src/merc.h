@@ -71,6 +71,10 @@ extern int qpmult; //Sets rate that QP is added to global qp
 extern int xpmult; //sets rate that XP is added to global qp
 extern int xpawardmult; // Set double xp multiplier
 extern int xpstat; //Sets the milestone status for firing double xp
+extern int box_free_slots;
+extern int box_max_slots;
+extern int box_expand_slots;
+extern int box_expand_qp;
 /*
  * Short scalar types.
  * Diavolo reports AIX compiler has bugs with short types.
@@ -2505,6 +2509,8 @@ struct  pc_data
     char *      alias_sub[MAX_ALIAS];
     sh_int      sect;
     int         bank;
+    int         box_slots;
+    OBJ_DATA *  box;
     char *      kill_target;
 
 /* New home/haven code */
