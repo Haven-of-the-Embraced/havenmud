@@ -90,13 +90,13 @@ static  OBJ_DATA *  rgObjNest   [MAX_NEST];
  */
 void    fwrite_char args( ( CHAR_DATA *ch,  FILE *fp ) );
 void    fwrite_obj  args( ( CHAR_DATA *ch,  OBJ_DATA  *obj,
-                FILE *fp, int iNest ) );
+                FILE *fp, int iNest, bool fBox ) );
 void    fwrite_pet  args( ( CHAR_DATA *pet, FILE *fp) );
 void    fwrite_mount args( ( CHAR_DATA *pet, FILE *fp) );
 void    fread_char  args( ( CHAR_DATA *ch,  FILE *fp ) );
 void    fread_pet   args( ( CHAR_DATA *ch,  FILE *fp ) );
 void    fread_mount args( ( CHAR_DATA *ch,  FILE *fp ) );
-void    fread_obj   args( ( CHAR_DATA *ch,  FILE *fp ) );
+void    fread_obj   args( ( CHAR_DATA *ch,  FILE *fp, bool fBox ) );
 
 
 
@@ -147,7 +147,9 @@ void save_char_obj( CHAR_DATA *ch )
     {
     fwrite_char( ch, fp );
     if ( ch->carrying != NULL )
-        fwrite_obj( ch, ch->carrying, fp, 0 );
+        fwrite_obj( ch, ch->carrying, fp, 0, FALSE );
+    if ( ch->pcdata != NULL && ch->pcdata->box != NULL )
+        fwrite_obj( ch, ch->pcdata->box, fp, 0, TRUE );
     /* save the pets */
     if (ch->pet != NULL && ch->pet->in_room == ch->in_room)
         fwrite_pet(ch->pet,fp);
@@ -218,6 +220,8 @@ void fwrite_char( CHAR_DATA *ch, FILE *fp )
 // 3/25/12 Matthew - Banking system
     if (ch->pcdata->bank != 0)
  fprintf( fp, "Bank  %d\n", ch->pcdata->bank     );
+    if (ch->pcdata->box_slots != 0)
+        fprintf( fp, "BoxSlots %d\n", ch->pcdata->box_slots );
     fprintf( fp, "Sire %s~\n", ch->sire );
     fprintf( fp, "Apprentice %s~\n", ch->apprentice );
     fprintf( fp, "Vamp_Master %s~\n", ch->vamp_master );
@@ -733,7 +737,7 @@ void fwrite_mount( CHAR_DATA *pet, FILE *fp)
 /*
  * Write an object and its contents.
  */
-void fwrite_obj( CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest )
+void fwrite_obj( CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest, bool fBox )
 {
     EXTRA_DESCR_DATA *ed;
     AFFECT_DATA *paf;
@@ -743,7 +747,7 @@ void fwrite_obj( CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest )
      *   so loading them will load in forwards order.
      */
     if ( obj->next_content != NULL )
-    fwrite_obj( ch, obj->next_content, fp, iNest );
+    fwrite_obj( ch, obj->next_content, fp, iNest, fBox );
 
     /*
      * Castrate storage characters.
@@ -756,7 +760,7 @@ void fwrite_obj( CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest )
     if (obj->item_type == ITEM_KEY || (obj->item_type == ITEM_MAP && !obj->value[0]))
     return;
 
-    fprintf( fp, "#O\n" );
+    fprintf( fp, fBox ? "#B\n" : "#O\n" );
     fprintf( fp, "Vnum %d\n",   obj->pIndexData->vnum        );
     if (!obj->pIndexData->new_format)
     fprintf( fp, "Oldstyle\n");
@@ -860,7 +864,7 @@ void fwrite_obj( CHAR_DATA *ch, OBJ_DATA *obj, FILE *fp, int iNest )
     fprintf( fp, "End\n\n" );
 
     if ( obj->contains != NULL )
-    fwrite_obj( ch, obj->contains, fp, iNest + 1 );
+    fwrite_obj( ch, obj->contains, fp, iNest + 1, fBox );
 
     return;
 }
@@ -970,8 +974,10 @@ bool load_char_obj( DESCRIPTOR_DATA *d, char *name )
 
         word = fread_word( fp );
         if      ( !str_cmp( word, "PLAYER" ) ) fread_char ( ch, fp );
-        else if ( !str_cmp( word, "OBJECT" ) ) fread_obj  ( ch, fp );
-        else if ( !str_cmp( word, "O"      ) ) fread_obj  ( ch, fp );
+        else if ( !str_cmp( word, "OBJECT" ) ) fread_obj  ( ch, fp, FALSE );
+        else if ( !str_cmp( word, "O"      ) ) fread_obj  ( ch, fp, FALSE );
+        else if ( !str_cmp( word, "BOX"    ) ) fread_obj  ( ch, fp, TRUE );
+        else if ( !str_cmp( word, "B"      ) ) fread_obj  ( ch, fp, TRUE );
         else if ( !str_cmp( word, "PET"    ) ) fread_pet  ( ch, fp );
         else if ( !str_cmp( word, "MOUNT"  ) ) fread_mount( ch, fp );
         else if ( !str_cmp( word, "END"    ) ) break;
@@ -1210,6 +1216,7 @@ void fread_char( CHAR_DATA *ch, FILE *fp )
         KEY( "Bamfin",  ch->pcdata->bamfin, fread_string( fp ) );
         KEY( "Bamfout", ch->pcdata->bamfout,    fread_string( fp ) );
         KEY( "Bank",        ch->pcdata->bank,       fread_number( fp ) );
+        KEY( "BoxSlots",    ch->pcdata->box_slots,  fread_number( fp ) );
         KEY( "Bin",     ch->pcdata->bamfin, fread_string( fp ) );
         KEY( "Bonded",  ch->bonded,     fread_number( fp ) );
         KEY( "Bout",    ch->pcdata->bamfout,    fread_string( fp ) );
@@ -2258,7 +2265,7 @@ void fread_mount( CHAR_DATA *ch, FILE *fp )
 
 extern  OBJ_DATA    *obj_free;
 
-void fread_obj( CHAR_DATA *ch, FILE *fp )
+void fread_obj( CHAR_DATA *ch, FILE *fp, bool fBox )
 {
     OBJ_DATA *obj;
     char *word;
@@ -2451,7 +2458,19 @@ void fread_obj( CHAR_DATA *ch, FILE *fp )
             obj->wear_loc = wear;
             }
             if ( iNest == 0 || rgObjNest[iNest] == NULL )
-            obj_to_char( obj, ch );
+            {
+                if ( fBox && ch->pcdata != NULL )
+                {
+                    obj->next_content = ch->pcdata->box;
+                    ch->pcdata->box = obj;
+                    obj->carried_by = NULL;
+                    obj->in_room = NULL;
+                    obj->in_obj = NULL;
+                    obj->wear_loc = WEAR_NONE;
+                }
+                else
+                    obj_to_char( obj, ch );
+            }
             else
             obj_to_obj( obj, rgObjNest[iNest-1] );
             return;

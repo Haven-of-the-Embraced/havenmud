@@ -4890,6 +4890,84 @@ void do_clanbank (CHAR_DATA *ch, char *argument )
     }
 }
 
+static int box_effective_slots( CHAR_DATA *ch )
+{
+    if ( ch->pcdata->box_slots < box_free_slots )
+        return box_free_slots;
+    return ch->pcdata->box_slots;
+}
+
+static int box_count_obj_tree( OBJ_DATA *obj )
+{
+    int count = 0;
+
+    for ( ; obj != NULL; obj = obj->next_content )
+    {
+        count++;
+        if ( obj->contains != NULL )
+            count += box_count_obj_tree( obj->contains );
+    }
+    return count;
+}
+
+static int box_count_single_tree( OBJ_DATA *obj )
+{
+    int count = 1;
+
+    if ( obj->contains != NULL )
+        count += box_count_obj_tree( obj->contains );
+    return count;
+}
+
+static const char *box_check_storable( OBJ_DATA *obj )
+{
+    OBJ_DATA *content;
+    const char *err;
+
+    if ( obj->item_type == ITEM_KEY )
+        return "Keys cannot be placed in a safety deposit box.";
+    if ( obj->item_type == ITEM_MAP && !obj->value[0] )
+        return "Blank maps cannot be placed in a safety deposit box.";
+    if ( obj->item_type == ITEM_CORPSE_NPC || obj->item_type == ITEM_CORPSE_PC )
+        return "Corpses cannot be placed in a safety deposit box.";
+    if ( obj->item_type == ITEM_MONEY )
+        return "Use 'bank deposit' for coins.";
+    if ( IS_OBJ_STAT( obj, ITEM_NODROP ) )
+        return "You cannot part with that item.";
+    if ( obj->timer > 0 )
+        return "Perishable or temporary items cannot be stored.";
+
+    for ( content = obj->contains; content != NULL; content = content->next_content )
+    {
+        if ( ( err = box_check_storable( content ) ) != NULL )
+            return err;
+    }
+
+    return NULL;
+}
+
+static void obj_from_box( OBJ_DATA *obj, CHAR_DATA *ch )
+{
+    if ( ch->pcdata->box == obj )
+    {
+        ch->pcdata->box = obj->next_content;
+    }
+    else
+    {
+        OBJ_DATA *prev;
+
+        for ( prev = ch->pcdata->box; prev != NULL; prev = prev->next_content )
+        {
+            if ( prev->next_content == obj )
+            {
+                prev->next_content = obj->next_content;
+                break;
+            }
+        }
+    }
+    obj->next_content = NULL;
+}
+
 void do_bank (CHAR_DATA *ch, char *argument )
 {
     char command[MIL];
@@ -4902,9 +4980,183 @@ void do_bank (CHAR_DATA *ch, char *argument )
     argument = one_argument(argument, command);
     if ( command[0] == '\0' )
     {
-    sprintf( buf, "Syntax: bank  <balance/deposit/withdraw>\n\r" );
-    send_to_char( buf, ch );
-    return;
+        sprintf( buf, "Syntax: bank <balance/deposit/withdraw/list/store/retrieve/expand>\n\r" );
+        send_to_char( buf, ch );
+        return;
+    }
+
+    if ( !str_cmp( command, "list" ) )
+    {
+        OBJ_DATA *obj;
+        int used = box_count_obj_tree( ch->pcdata->box );
+        int max_slots = box_effective_slots( ch );
+
+        sprintf( buf, "Safety Deposit Box ({Y%d{x/{Y%d{x slots used):\n\r", used, max_slots );
+        send_to_char( buf, ch );
+
+        if ( ch->pcdata->box == NULL )
+        {
+            send_to_char( "  Your safety deposit box is empty.\n\r", ch );
+            return;
+        }
+
+        for ( obj = ch->pcdata->box; obj != NULL; obj = obj->next_content )
+        {
+            if ( obj->contains != NULL )
+            {
+                sprintf( buf, "  %s ({Y%d{x items inside)\n\r",
+                    format_obj_to_char( obj, ch, TRUE ),
+                    box_count_obj_tree( obj->contains ) );
+            }
+            else
+            {
+                sprintf( buf, "  %s\n\r", format_obj_to_char( obj, ch, TRUE ) );
+            }
+            send_to_char( buf, ch );
+        }
+        return;
+    }
+
+    if ( !str_cmp( command, "store" ) )
+    {
+        OBJ_DATA *obj;
+        const char *err;
+        int used, needed, max_slots;
+
+        if ( !IS_SET( ch->in_room->room_flags, ROOM_BANK ) )
+        {
+            send_to_char( "But you are not in a bank.\n\r", ch );
+            return;
+        }
+
+        one_argument( argument, arg );
+        if ( arg[0] == '\0' )
+        {
+            send_to_char( "Store what in your safety deposit box?\n\r", ch );
+            return;
+        }
+
+        if ( ( obj = get_obj_carry( ch, arg, ch ) ) == NULL )
+        {
+            send_to_char( "You do not have that item.\n\r", ch );
+            return;
+        }
+
+        if ( obj->wear_loc != WEAR_NONE )
+        {
+            send_to_char( "You must remove it first.\n\r", ch );
+            return;
+        }
+
+        if ( ( err = box_check_storable( obj ) ) != NULL )
+        {
+            sprintf( buf, "%s\n\r", err );
+            send_to_char( buf, ch );
+            return;
+        }
+
+        used = box_count_obj_tree( ch->pcdata->box );
+        needed = box_count_single_tree( obj );
+        max_slots = box_effective_slots( ch );
+
+        if ( used + needed > max_slots )
+        {
+            sprintf( buf, "Your safety deposit box only has {Y%d{x free slot%s (need {Y%d{x).\n\r",
+                max_slots - used, ( max_slots - used == 1 ? "" : "s" ), needed );
+            send_to_char( buf, ch );
+            return;
+        }
+
+        obj_from_char( obj );
+        obj->next_content = ch->pcdata->box;
+        ch->pcdata->box = obj;
+        obj->carried_by = NULL;
+        obj->in_room = NULL;
+        obj->in_obj = NULL;
+        obj->wear_loc = WEAR_NONE;
+
+        save_char_obj( ch );
+        act( "You store $p in your safety deposit box.", ch, obj, NULL, TO_CHAR );
+        return;
+    }
+
+    if ( !str_cmp( command, "retrieve" ) )
+    {
+        OBJ_DATA *obj;
+
+        if ( !IS_SET( ch->in_room->room_flags, ROOM_BANK ) )
+        {
+            send_to_char( "But you are not in a bank.\n\r", ch );
+            return;
+        }
+
+        one_argument( argument, arg );
+        if ( arg[0] == '\0' )
+        {
+            send_to_char( "Retrieve what from your safety deposit box?\n\r", ch );
+            return;
+        }
+
+        if ( ( obj = get_obj_list( ch, arg, ch->pcdata->box ) ) == NULL )
+        {
+            send_to_char( "You do not have that item in your safety deposit box.\n\r", ch );
+            return;
+        }
+
+        if ( ch->carry_number + get_obj_number( obj ) > can_carry_n( ch ) )
+        {
+            act( "$d: you can't carry that many items.", ch, NULL, obj->name, TO_CHAR );
+            return;
+        }
+
+        if ( get_carry_weight( ch ) + get_obj_weight( obj ) > can_carry_w( ch ) )
+        {
+            act( "$d: you can't carry that much weight.", ch, NULL, obj->name, TO_CHAR );
+            return;
+        }
+
+        obj_from_box( obj, ch );
+        obj_to_char( obj, ch );
+        save_char_obj( ch );
+        act( "You retrieve $p from your safety deposit box.", ch, obj, NULL, TO_CHAR );
+        return;
+    }
+
+    if ( !str_cmp( command, "expand" ) )
+    {
+        int current = box_effective_slots( ch );
+        int add_slots;
+
+        if ( !IS_SET( ch->in_room->room_flags, ROOM_BANK ) )
+        {
+            send_to_char( "But you are not in a bank.\n\r", ch );
+            return;
+        }
+
+        if ( current >= box_max_slots )
+        {
+            sprintf( buf, "Your safety deposit box is already at the maximum size of {Y%d{x slots.\n\r",
+                box_max_slots );
+            send_to_char( buf, ch );
+            return;
+        }
+
+        if ( ch->qpoints < box_expand_qp )
+        {
+            sprintf( buf, "Expanding your safety deposit box costs {Y%d{x quest points; you have {Y%d{x.\n\r",
+                box_expand_qp, ch->qpoints );
+            send_to_char( buf, ch );
+            return;
+        }
+
+        add_slots = UMIN( box_expand_slots, box_max_slots - current );
+        ch->qpoints -= box_expand_qp;
+        ch->pcdata->box_slots = current + add_slots;
+        save_char_obj( ch );
+        sprintf( buf, "You spend {Y%d{x quest points to expand your safety deposit box by {Y%d{x slots (now {Y%d{x/%d).\n\r",
+            box_expand_qp, add_slots, ch->pcdata->box_slots, box_max_slots );
+        send_to_char( buf, ch );
+        return;
     }
 
     if (str_cmp(command, "balance") && str_cmp(command, "deposit") && str_cmp(command, "withdraw"))
