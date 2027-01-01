@@ -1497,6 +1497,7 @@ void affect_to_char( CHAR_DATA *ch, AFFECT_DATA *paf )
     ch->affected    = paf_new;
 
     affect_modify( ch, paf_new, TRUE );
+    gmcp_mark_dirty( ch, GMCP_DIRTY_AFFECTS );
     return;
 }
 
@@ -1577,6 +1578,7 @@ void affect_remove( CHAR_DATA *ch, AFFECT_DATA *paf )
     free_affect(paf);
 
     affect_check(ch,where,vector);
+    gmcp_mark_dirty( ch, GMCP_DIRTY_AFFECTS );
     return;
 }
 
@@ -1827,6 +1829,8 @@ void char_from_room( CHAR_DATA *ch )
     return;
     }
 
+    ROOM_INDEX_DATA *old_room = ch->in_room;
+
     if ( !IS_NPC(ch) )
     --ch->in_room->area->nplayer;
 
@@ -1867,6 +1871,7 @@ void char_from_room( CHAR_DATA *ch )
     ch->in_room      = NULL;
     ch->next_in_room = NULL;
     ch->on       = NULL;  /* sanity check! */
+    gmcp_mark_room_dirty( old_room, GMCP_DIRTY_CHARS );
     return;
 }
 
@@ -1948,6 +1953,7 @@ void obj_to_char( OBJ_DATA *obj, CHAR_DATA *ch )
     obj->in_obj      = NULL;
     ch->carry_number    += get_obj_number( obj );
     ch->carry_weight    += get_obj_weight( obj );
+    gmcp_mark_dirty( ch, GMCP_DIRTY_ITEMS );
 }
 
 
@@ -1993,6 +1999,7 @@ void obj_from_char( OBJ_DATA *obj )
     obj->next_content    = NULL;
     ch->carry_number    -= get_obj_number( obj );
     ch->carry_weight    -= get_obj_weight( obj );
+    gmcp_mark_dirty( ch, GMCP_DIRTY_ITEMS );
     return;
 }
 
@@ -2128,6 +2135,7 @@ void equip_char( CHAR_DATA *ch, OBJ_DATA *obj, int iWear )
     &&   ch->in_room != NULL )
     ++ch->in_room->light;
 
+    gmcp_mark_dirty( ch, GMCP_DIRTY_ITEMS );
     return;
 }
 
@@ -2210,6 +2218,7 @@ void unequip_char( CHAR_DATA *ch, OBJ_DATA *obj )
     &&   ch->in_room->light > 0 )
     --ch->in_room->light;
 
+    gmcp_mark_dirty( ch, GMCP_DIRTY_ITEMS );
     return;
 }
 
@@ -2283,6 +2292,7 @@ void obj_from_room( OBJ_DATA *obj )
 
     obj->in_room      = NULL;
     obj->next_content = NULL;
+    gmcp_mark_room_dirty( in_room, GMCP_DIRTY_ROOM_ITEMS );
     return;
 }
 
@@ -2307,6 +2317,7 @@ void obj_to_room( OBJ_DATA *obj, ROOM_INDEX_DATA *pRoomIndex )
     if ( IS_SET(obj->extra_flags, ITEM_ILLUMINATE)
     &&   obj->in_room != NULL )
     ++obj->in_room->light;
+    gmcp_mark_room_dirty( pRoomIndex, GMCP_DIRTY_ROOM_ITEMS );
     return;
 }
 

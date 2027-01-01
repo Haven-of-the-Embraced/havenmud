@@ -628,6 +628,7 @@ void do_open( CHAR_DATA *ch, char *argument )
     REMOVE_BIT(pexit->exit_info, EX_CLOSED);
     act( "$n opens the $d.", ch, NULL, pexit->keyword, TO_ROOM );
     send_to_char( "Ok.\n\r", ch );
+    gmcp_mark_room_dirty( ch->in_room, GMCP_DIRTY_ROOM );
 
     /* open the other side */
     if ( ( to_room   = pexit->u1.to_room            ) != NULL
@@ -638,6 +639,7 @@ void do_open( CHAR_DATA *ch, char *argument )
 
         REMOVE_BIT( pexit_rev->exit_info, EX_HIDDEN );
         REMOVE_BIT( pexit_rev->exit_info, EX_CLOSED );
+        gmcp_mark_room_dirty( to_room, GMCP_DIRTY_ROOM );
         for ( rch = to_room->people; rch != NULL; rch = rch->next_in_room )
         act( "The $d opens.", rch, NULL, pexit_rev->keyword, TO_CHAR );
     }
@@ -811,6 +813,7 @@ void do_close( CHAR_DATA *ch, char *argument )
     SET_BIT(pexit->exit_info, EX_CLOSED);
     act( "$n closes the $d.", ch, NULL, pexit->keyword, TO_ROOM );
     send_to_char( "Ok.\n\r", ch );
+    gmcp_mark_room_dirty( ch->in_room, GMCP_DIRTY_ROOM );
 
     /* close the other side */
     if ( ( to_room   = pexit->u1.to_room            ) != NULL
@@ -820,6 +823,7 @@ void do_close( CHAR_DATA *ch, char *argument )
         CHAR_DATA *rch;
 
         SET_BIT( pexit_rev->exit_info, EX_CLOSED );
+        gmcp_mark_room_dirty( to_room, GMCP_DIRTY_ROOM );
         for ( rch = to_room->people; rch != NULL; rch = rch->next_in_room )
         act( "The $d closes.", rch, NULL, pexit_rev->keyword, TO_CHAR );
         return;

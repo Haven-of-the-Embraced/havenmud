@@ -3045,6 +3045,9 @@ void set_fighting( CHAR_DATA *ch, CHAR_DATA *victim )
 
     ch->fighting = victim;
     ch->position = POS_FIGHTING;
+    gmcp_mark_dirty( ch, GMCP_DIRTY_STATUS );
+    if ( ch->in_room )
+        gmcp_mark_room_dirty( ch->in_room, GMCP_DIRTY_CHARS );
 
     return;
 }
@@ -3065,6 +3068,9 @@ void stop_fighting( CHAR_DATA *ch, bool fBoth )
         fch->fighting   = NULL;
         fch->position   = IS_NPC(fch) ? fch->default_pos : POS_STANDING;
         update_pos( fch );
+        gmcp_mark_dirty( fch, GMCP_DIRTY_STATUS );
+        if ( fch->in_room )
+            gmcp_mark_room_dirty( fch->in_room, GMCP_DIRTY_CHARS );
     }
     }
 

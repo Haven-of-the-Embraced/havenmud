@@ -1032,6 +1032,18 @@ void game_loop_unix( int control, int bot_control )
             close_socket( d );
         }
         }
+        else if ( d->gmcp_enabled && d->gmcp_dirty != 0
+        &&        FD_ISSET(d->descriptor, &out_set) )
+        {
+            gmcp_flush( d );
+            if ( d->outtop > 0 && !process_output( d, FALSE ) )
+            {
+                if ( d->character != NULL && d->connected == CON_PLAYING )
+                    save_char_obj( d->character );
+                d->outtop = 0;
+                close_socket( d );
+            }
+        }
     }
 
 
@@ -1714,6 +1726,9 @@ bool process_output( DESCRIPTOR_DATA *d, bool fPrompt )
         write_to_buffer(d,go_ahead_str,0);
     }
     }
+
+    if ( d->gmcp_enabled && d->gmcp_dirty != 0 )
+        gmcp_flush( d );
 
     /*
      * Short-circuit if nothing to write.

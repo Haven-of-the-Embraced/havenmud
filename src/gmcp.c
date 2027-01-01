@@ -192,25 +192,33 @@ void gmcp_handle_input( DESCRIPTOR_DATA *d, const char *payload, int len )
 
     if ( str_prefix( "Core.Supports.Set", buf ) != 0 )
         return;
+    if ( strchr( buf, '[' ) == NULL )
+        return;
 
-    if ( strstr( buf, "Room.Info" ) || strstr( buf, "\"Room\"" ) )
+    if ( strstr( buf, "\"Room " ) || strstr( buf, "\"Room\"" ) )
+        mask |= GMCP_SUP_ROOM | GMCP_SUP_CHARS | GMCP_SUP_ITEMS;
+    if ( strstr( buf, "Room.Info" ) )
         mask |= GMCP_SUP_ROOM;
-    if ( strstr( buf, "Room.Chars" ) || strstr( buf, "\"Room\"" ) )
+    if ( strstr( buf, "Room.Chars" ) )
         mask |= GMCP_SUP_CHARS;
-    if ( strstr( buf, "Room.Items" ) || strstr( buf, "\"Room\"" ) )
+    if ( strstr( buf, "Room.Items" ) )
         mask |= GMCP_SUP_ITEMS;
-    if ( strstr( buf, "Char.Vitals" ) || strstr( buf, "\"Char\"" ) )
+    if ( strstr( buf, "\"Char " ) || strstr( buf, "\"Char\"" ) )
+        mask |= GMCP_SUP_VITALS | GMCP_SUP_STATUS | GMCP_SUP_ITEMS | GMCP_SUP_AFFECTS;
+    if ( strstr( buf, "Char.Vitals" ) )
         mask |= GMCP_SUP_VITALS;
-    if ( strstr( buf, "Char.Status" ) || strstr( buf, "\"Char\"" ) )
+    if ( strstr( buf, "Char.Status" ) )
         mask |= GMCP_SUP_STATUS;
-    if ( strstr( buf, "Char.Items" ) || strstr( buf, "\"Char\"" ) )
+    if ( strstr( buf, "Char.Items" ) )
         mask |= GMCP_SUP_ITEMS;
-    if ( strstr( buf, "Char.Affects" ) || strstr( buf, "\"Char\"" ) )
+    if ( strstr( buf, "Char.Affects" ) )
         mask |= GMCP_SUP_AFFECTS;
-    if ( strstr( buf, "Comm.Channel" ) || strstr( buf, "\"Comm\"" ) )
+    if ( strstr( buf, "\"Comm " ) || strstr( buf, "\"Comm\"" ) || strstr( buf, "Comm.Channel" ) )
         mask |= GMCP_SUP_COMM;
 
     d->gmcp_supports = mask;
+    d->gmcp_dirty |= GMCP_DIRTY_ROOM | GMCP_DIRTY_STATUS | GMCP_DIRTY_CHARS
+                  |  GMCP_DIRTY_ITEMS | GMCP_DIRTY_ROOM_ITEMS | GMCP_DIRTY_AFFECTS;
 }
 
 /*
