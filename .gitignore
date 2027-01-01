@@ -64,3 +64,10 @@ web/update_website.log
 area/*.are
 !area/limbo.are
 !area/codespecii.are
+
+# mudagent Python tooling
+tools/mudagent/.venv/
+tools/mudagent/**/*.egg-info/
+tools/mudagent/*.sqlite
+tools/mudagent/anomalies_*.jsonl
+.pytest_cache/
