@@ -1,0 +1,183 @@
+#PLAYER
+Name Devimm~
+ICtotal 0
+ICrank 0
+ICgoal 0
+Influ 0
+Hostname localhost~
+Vers 15
+Home 0
+Hometown 0
+Admin 0
+qpoints 0
+qpointstot 0
+pblood 0
+unlockp 0
+totalkills 0
+currentkills 0
+maxdamage 0
+cheater 0
+cslock 0
+csdemeanor (null)~
+csnature (null)~
+ip 0
+tagged 0
+max_pblood 100
+gen 0
+Sire ~
+Apprentice (null)~
+Vamp_Master (null)~
+Agg 0
+Immun a
+Resis 0
+Vulne P
+Dpoints 5
+Remorts 0
+Bonded 0
+Inhumanity 0
+Rage 0
+Changed 0
+Shift (null)~
+Rank 0
+Tradition 0
+Arete 0
+Avatar 0
+Paradox 0
+Quintessence 0
+Chimerstry 0
+Maxquint 100
+Foci 0
+Spheres 0 0 0 0 0 0 0 0 0
+Embraced 0
+Childer 0
+Breed 0
+Auspice 0
+Gift1 (null)~
+Gift2 (null)~
+Gift3 (null)~
+Gift4 (null)~
+Gift5 (null)~
+Renown 0
+freebie 15
+progress 8
+CSgeneration 0
+CSattributes 4 3 3 3 2 2 2 2 4
+CSattrib_mod 0 0 0 0 0 0 0 0 0
+CSabilities 0 1 2 2 3 0 2 3 0 1 0 3 2 0 4 0 0 0 1 1 0 0 1 0 2 0 0 0 1 0
+CSsec_abil 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+CSbackgrounds 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+CSvirtues 3 4 4
+CShumanity 7
+CSmaxwillpower 4
+CSwillpower 4
+Id   1798837828
+LogO 1798837838
+kill_target (null)~
+Prom {c<%hhp %mm %vmv %wwillpower %Xtnl> [Exits: %e]{x ~
+Race human~
+Sex  1
+Cla  0
+Levl 110
+Sec  0
+Iclass 0
+Plyd 10
+Not  0 0 0 0 0
+Sysnote 1798837828
+Scro 22
+Sect 0
+Room 150
+HMV  100 100 100 100 100 100
+Agg_dam 0
+Gold 0
+Silv 0
+Exp  1000
+Act  D
+Act2 A
+Comm NO
+Pos  9
+Prac 5
+Trai 3
+Alig  0
+ACs 96 96 96 96
+Attr 15 15 15 15 15
+AMod 0 0 0 0 0
+Pass testpass~
+Titl  the Newbie~
+Pnts 0
+TSex 1
+LLev 0
+HMVP 100 100 100
+Cnd  0 48 48 48
+Sk 50 'axe'
+Sk 50 'dagger'
+Sk 50 'flail'
+Sk 50 'mace'
+Sk 50 'polearm'
+Sk 50 'lance expertise'
+Sk 50 'shield block'
+Sk 50 'spear'
+Sk 50 'sword'
+Sk 50 'whip'
+Sk 50 'backstab'
+Sk 50 'bash'
+Sk 50 'dirt kicking'
+Sk 50 'disarm'
+Sk 50 'dodge'
+Sk 50 'block'
+Sk 50 'hand to hand'
+Sk 50 'kick'
+Sk 50 'parry'
+Sk 50 'rescue'
+Sk 50 'trip'
+Sk 50 'second attack'
+Sk 50 'notoriety'
+Sk 50 'sneak'
+Sk 50 'riding'
+Sk 50 'chant'
+Sk 50 'vigor'
+End
+
+#O
+Vnum 142
+Nest 0
+Wear 0
+Cost 0
+End
+
+#O
+Vnum 140
+Nest 0
+Wear 5
+Cost 0
+End
+
+#O
+Vnum 132
+Nest 0
+Wear 16
+Cost 360
+End
+
+#O
+Vnum 141
+Nest 0
+Wear 11
+Cost 0
+End
+
+#O
+Vnum 121
+Nest 0
+Wear -1
+Cost 500
+End
+
+#O
+Vnum 122
+Nest 0
+Wear -1
+Cost 50
+End
+
+#END
+#END
