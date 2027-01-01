@@ -666,6 +666,8 @@ struct  descriptor_data
     char **     pString;    /* OLC */
     int         editor;     /* OLC */
     bool        gmcp_enabled; /* Client supports GMCP */
+    unsigned int gmcp_dirty;  /* Pending GMCP snapshot bits */
+    unsigned int gmcp_supports; /* Enabled GMCP package mask */
     bool        is_bot;       /* Discord bot */
     bool        proxy_checked; /* Checked first line for HAProxy PROXY v1 header */
 };
@@ -3873,9 +3875,36 @@ void    send_to_char_bw args( ( const char *txt, CHAR_DATA *ch ) );
 void    page_to_char_bw args( ( const char *txt, CHAR_DATA *ch ) );
 
 /* gmcp.c */
+#define GMCP_DIRTY_ROOM         (1U << 0)
+#define GMCP_DIRTY_STATUS       (1U << 1)
+#define GMCP_DIRTY_CHARS        (1U << 2)
+#define GMCP_DIRTY_ITEMS        (1U << 3)
+#define GMCP_DIRTY_ROOM_ITEMS   (1U << 4)
+#define GMCP_DIRTY_AFFECTS      (1U << 5)
+
+#define GMCP_SUP_ROOM           (1U << 0)
+#define GMCP_SUP_VITALS         (1U << 1)
+#define GMCP_SUP_STATUS         (1U << 2)
+#define GMCP_SUP_CHARS          (1U << 3)
+#define GMCP_SUP_ITEMS          (1U << 4)
+#define GMCP_SUP_AFFECTS        (1U << 5)
+#define GMCP_SUP_COMM           (1U << 6)
+#define GMCP_SUP_ALL            0x7FU
+
 void    gmcp_send           args( ( DESCRIPTOR_DATA *d, const char *package, const char *data ) );
+void    gmcp_mark_dirty     args( ( CHAR_DATA *ch, unsigned int flags ) );
+void    gmcp_mark_room_dirty args( ( ROOM_INDEX_DATA *room, unsigned int flags ) );
+void    gmcp_flush          args( ( DESCRIPTOR_DATA *d ) );
+void    gmcp_flush_all      args( ( void ) );
+void    gmcp_handle_input   args( ( DESCRIPTOR_DATA *d, const char *payload, int len ) );
 void    gmcp_send_room      args( ( CHAR_DATA *ch ) );
 void    gmcp_send_char_vitals args( ( CHAR_DATA *ch ) );
+void    gmcp_send_char_status args( ( CHAR_DATA *ch ) );
+void    gmcp_send_room_chars args( ( CHAR_DATA *ch ) );
+void    gmcp_send_char_items args( ( CHAR_DATA *ch ) );
+void    gmcp_send_room_items args( ( CHAR_DATA *ch ) );
+void    gmcp_send_char_affects args( ( CHAR_DATA *ch ) );
+void    gmcp_send_comm      args( ( CHAR_DATA *ch, const char *channel, const char *talker, const char *text ) );
 const char * sector_name    args( ( int sector ) );
 
 

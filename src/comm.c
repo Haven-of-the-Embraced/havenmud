@@ -1415,6 +1415,9 @@ void read_from_buffer( DESCRIPTOR_DATA *d )
             if ( cmd == DO && (unsigned char)d->inbuf[i+2] == TELOPT_GMCP )
             {
                 d->gmcp_enabled = TRUE;
+                d->gmcp_supports = GMCP_SUP_ALL;
+                d->gmcp_dirty = GMCP_DIRTY_ROOM | GMCP_DIRTY_STATUS | GMCP_DIRTY_CHARS
+                              | GMCP_DIRTY_ITEMS | GMCP_DIRTY_ROOM_ITEMS | GMCP_DIRTY_AFFECTS;
                 i += 3;
                 continue;
             }
@@ -1438,10 +1441,13 @@ void read_from_buffer( DESCRIPTOR_DATA *d )
             if ( cmd == SB )
             {
                 int start_i = i;
+                int opt_pos = i + 2;
                 while ( d->inbuf[i] != '\0' && !((unsigned char)d->inbuf[i] == IAC && (unsigned char)d->inbuf[i+1] == SE) )
                     i++;
-                if ( d->inbuf[i] != '\0' ) 
+                if ( d->inbuf[i] != '\0' )
                 {
+                    if ( (unsigned char)d->inbuf[opt_pos] == TELOPT_GMCP && i > opt_pos + 1 )
+                        gmcp_handle_input( d, &d->inbuf[opt_pos + 1], i - ( opt_pos + 1 ) );
                     i += 2; /* skip SE */
                     continue;
                 }
@@ -1748,7 +1754,11 @@ bool process_output( DESCRIPTOR_DATA *d, bool fPrompt )
 void bust_a_prompt( CHAR_DATA *ch )
 {
     if ( ch->desc && ch->desc->gmcp_enabled )
+    {
         gmcp_send_char_vitals( ch );
+        gmcp_mark_dirty( ch, GMCP_DIRTY_STATUS );
+        gmcp_flush( ch->desc );
+    }
 
     char buf[MAX_STRING_LENGTH];
 

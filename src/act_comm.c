@@ -525,8 +525,10 @@ void do_ooc( CHAR_DATA *ch, char *argument )
         {
           act_new( "{x$n OOCs '{Y$t{x'",
                    ch,argument, d->character, TO_VICT,POS_DEAD, TRUE );
+          gmcp_send_comm( d->character, "ooc", PERS( ch, d->character, TRUE ), argument );
         }
       }
+      gmcp_send_comm( ch, "ooc", ch->name, argument );
       
       if ( bot_desc != NULL )
       {
@@ -1077,6 +1079,8 @@ void do_say( CHAR_DATA *ch, char *argument )
         for ( mob = ch->in_room->people; mob != NULL; mob = mob_next )
         {
             mob_next = mob->next_in_room;
+            if ( mob->desc && SAME_UMBRA( ch, mob ) )
+                gmcp_send_comm( mob, "say", PERS( ch, mob, TRUE ), argument );
             if (!IS_NPC(mob) && IS_SET(mob->act, PLR_IC))
             mob->pcdata->room_last_pose = 0;
 
@@ -1320,9 +1324,11 @@ void do_tell( CHAR_DATA *ch, char *argument )
     sprintf(buf2,"{xYou tell %s '{Y%s{x'\n\r", PERS(victim,ch, TRUE),argument);
     send_to_char(buf2,ch);
     record_replay_event(ch, buf2);
+    gmcp_send_comm( ch, "tell", ch->name, argument );
     sprintf(buf2,"{x%s tells you '{Y%s{x'\n\r", PERS(ch,victim, TRUE),argument);
     send_to_char(buf2,victim);
     record_replay_event(victim, buf2);
+    gmcp_send_comm( victim, "tell", PERS( ch, victim, TRUE ), argument );
     victim->reply   = ch;
 
     if ( !IS_NPC(ch) && IS_NPC(victim) && HAS_TRIGGER_MOB(victim,TRIG_SPEECH) )
@@ -1392,9 +1398,11 @@ void do_reply( CHAR_DATA *ch, char *argument )
     sprintf(buf2,"{xYou tell %s '{Y%s{x'\n\r", PERS(victim,ch, TRUE),argument);
     send_to_char(buf2,ch);
     record_replay_event(ch, buf2);
+    gmcp_send_comm( ch, "tell", ch->name, argument );
     sprintf(buf2,"{x%s tells you '{Y%s{x'\n\r", PERS(ch,victim, TRUE),argument);
     send_to_char(buf2,victim);
     record_replay_event(victim, buf2);
+    gmcp_send_comm( victim, "tell", PERS( ch, victim, TRUE ), argument );
 
     victim->reply   = ch;
 
@@ -1476,6 +1484,8 @@ void do_emote( CHAR_DATA *ch, char *argument )
     for ( mob = ch->in_room->people; mob != NULL; mob = mob_next )
     {
         mob_next = mob->next_in_room;
+        if ( mob->desc && SAME_UMBRA( ch, mob ) )
+            gmcp_send_comm( mob, "emote", PERS( ch, mob, TRUE ), argument );
         if (!IS_NPC(mob) && IS_SET(mob->act, PLR_IC) && mob != ch)
         mob->pcdata->room_last_pose = 0;
     }

@@ -132,6 +132,8 @@ DESCRIPTOR_DATA *new_descriptor(void)
     d->outsize  = 2000;
     d->outbuf   = alloc_mem( d->outsize );
     d->gmcp_enabled = FALSE;
+    d->gmcp_dirty = 0;
+    d->gmcp_supports = GMCP_SUP_ALL;
     d->proxy_checked = FALSE;
 
     return d;

@@ -1922,7 +1922,8 @@ void char_to_room( CHAR_DATA *ch, ROOM_INDEX_DATA *pRoomIndex )
       ch->in_room->light += 2;
 
     if ( ch->desc && ch->desc->gmcp_enabled )
-        gmcp_send_room( ch );
+        gmcp_mark_dirty( ch, GMCP_DIRTY_ROOM | GMCP_DIRTY_CHARS | GMCP_DIRTY_ROOM_ITEMS | GMCP_DIRTY_STATUS );
+    gmcp_mark_room_dirty( pRoomIndex, GMCP_DIRTY_CHARS );
 
     return;
 
