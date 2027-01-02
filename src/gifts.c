@@ -7105,7 +7105,7 @@ void do_gifts(CHAR_DATA *ch, char *argument)
         gift_table[i].rank,
         gbreed == HOMID ? "({RHomid{x)" : gbreed == LUPUS ? "({RLupus{x)" : gbreed == METIS ? "({RMetis{x)" : "       ",
         gauspice == RAGABASH ? "{{{MRagabash{x}" : gauspice == THEURGE ? "{{{MTheurge{x }" : gauspice == PHILODOX ? "{{{MPhilodox{x}" : 
-        gauspice == GALLIARD ? "{{{MGalliard{x}" : gauspice == AHROUN ? "{ {MAhroun{x }" : "          ",
+        gauspice == GALLIARD ? "{{{MGalliard{x}" : gauspice == AHROUN ? "{{ {MAhroun{x }" : "          ",
         gtribe == BLACK_FURY ? "<   {GBlack Fury{x   >" : gtribe == CHILDREN_OF_GAIA ? "<{GChildren of Gaia{x>" : 
         gtribe == FIANNA ? "<     {GFianna{x     >" : gtribe == FENRIR ? "< {GGet of Fenris{x  >" : 
         gtribe == SHADOW_LORD ? "<  {GShadow Lord{x   >" : gtribe == BONE_GNAWER ? "<  {GBone Gnawer{x   >" : 
@@ -7132,7 +7132,7 @@ void do_gifts(CHAR_DATA *ch, char *argument)
       !str_cmp(argument, "auspice") ? "{M" : "", capitalize(argument));
     send_to_char(buf, ch);
     send_to_char("{R*{xGift is currently Uncoded.\n\r", ch);
-    sprintf(buf, " [Rank] %s(Breed){x %s{Auspice }{x %s<     Tribe      >{x :: Gift\n\r",
+    sprintf(buf, " [Rank] %s(Breed){x %s{{Auspice }{x %s<     Tribe      >{x :: Gift\n\r",
       !str_cmp(argument, "breed") ? "{R" : "", !str_cmp(argument, "auspice") ? "{M" : "",
       !str_cmp(argument, "tribe") ? "{G" : "");
     send_to_char(buf, ch);
@@ -7148,8 +7148,8 @@ void do_gifts(CHAR_DATA *ch, char *argument)
         !str_cmp(argument, "breed") ? "{R" : "",
         gbreed == HOMID ? "(Homid)" : gbreed == LUPUS ? "(Lupus)" : gbreed == METIS ? "(Metis)" : "       ",
         !str_cmp(argument, "auspice") ? "{M" : "",
-        gauspice == RAGABASH ? "{{Ragabash}" : gauspice == THEURGE ? "{Theurge }" : gauspice == PHILODOX ? "{Philodox}" : 
-        gauspice == GALLIARD ? "{{Galliard}" : gauspice == AHROUN ? "{ Ahroun }" : "          ",
+        gauspice == RAGABASH ? "{{Ragabash}" : gauspice == THEURGE ? "{{Theurge }" : gauspice == PHILODOX ? "{{Philodox}" :
+        gauspice == GALLIARD ? "{{Galliard}" : gauspice == AHROUN ? "{{ Ahroun }" : "          ",
         !str_cmp(argument, "tribe") ? "{G" : "",
         gtribe == BLACK_FURY ? "<   Black Fury   >" : gtribe == CHILDREN_OF_GAIA ? "<Children of Gaia>" : 
         gtribe == FIANNA ? "<     Fianna     >" : gtribe == FENRIR ? "< Get of Fenris  >" : 
