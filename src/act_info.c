@@ -2711,6 +2711,8 @@ void do_who( CHAR_DATA *ch, char *argument )
     bool fClan = FALSE;
     bool fRaceRestrict = FALSE;
     bool fImmortalOnly = FALSE;
+    bool prev_looking;
+    bool can_detect_umbra;
     char *format;
 
     /*
@@ -2742,6 +2744,10 @@ void do_who( CHAR_DATA *ch, char *argument )
     nMatch = 0;
     vMatch = 0;
     buf[0] = '\0';
+    can_detect_umbra = !IS_AFFECTED2(ch, AFF2_UMBRA)
+        && (is_affected(ch, gsn_spiritsight) || is_affected(ch, gsn_gift_pulseoftheinvisible));
+    prev_looking = ACT_LOOKING;
+    ACT_LOOKING = TRUE;
     for ( d = descriptor_list; d != NULL; d = d->next )
     {
         CHAR_DATA *wch;
@@ -2819,7 +2825,7 @@ void do_who( CHAR_DATA *ch, char *argument )
         sprintf(buf2, "%s%s{x%s%s%s%s", IS_IMMORTAL(ch) ? (IS_SET(wch->act, PLR_IMMTALK) ? " {y" : " {w") : " {w",
 		 wch->name, wch->pcdata->title,
             IS_IMMORTAL(ch) ? (wch->cheater ? " {R({DCheater{R){x" : "") : "",
-                IS_IMMORTAL(ch) ? (IS_AFFECTED2(wch, AFF2_UMBRA) ? " {D({mUmbra{D){x" : "") : "",
+                (IS_IMMORTAL(ch) || can_detect_umbra) ? (IS_AFFECTED2(wch, AFF2_UMBRA) ? " {D({mUmbra{D){x" : "") : "",
                 IS_SET(wch->act, PLR_ARENA) ? " {w({RArena{w){x" : "",
                 IS_SET(wch->act, PLR_SPEC)  ? " {w({rSpec{w){x" : "");
         strcat(buf, buf2);
@@ -2837,6 +2843,7 @@ void do_who( CHAR_DATA *ch, char *argument )
         strcat(plist, buf3);
     buf[0] = '\0';
     }
+    ACT_LOOKING = prev_looking;
     cuplayers = plist;
 
     update_moston();
